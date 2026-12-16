@@ -269,7 +269,7 @@ a{color:var(--accent)}
   <section class="card settings wide">
     <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M4 17h6M14 17h6M18 7h2M14 4v6M10 14v6"/></svg>Integrations</h2>
     <p class="note" style="margin-top:0">All off unless you turn them on. Details and examples:
-      <a href="https://github.com/michaeldale/smartclock-oss/blob/main/docs/specifications/integrations-api.md" target="_blank" rel="noopener">integrations API</a>.</p>
+      <a href="https://github.com/NicoleXeon/smartclock-oss/blob/main/docs/specifications/integrations-api.md" target="_blank" rel="noopener">integrations API</a>.</p>
 
     <div class="integ">
       <div class="row"><label for="facesapi">Custom faces<span class="hint">Design faces as JSON and send them over HTTP or MQTT, with live values like {time} and {temp}</span></label>
@@ -322,7 +322,7 @@ a{color:var(--accent)}
     <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>System</h2>
     <dl>
       <dt>Firmware</dt><dd id="sVer">—</dd>
-      <dt>Project</dt><dd><a href="https://github.com/michaeldale/smartclock-oss" target="_blank" rel="noopener">github.com/michaeldale/smartclock-oss</a></dd>
+      <dt>Project</dt><dd><a href="https://github.com/NicoleXeon/smartclock-oss" target="_blank" rel="noopener">github.com/NicoleXeon/smartclock-oss</a></dd>
       <dt>LAN address</dt><dd id="sIp">—</dd>
       <dt>Hostname</dt><dd id="sHost">—</dd>
       <dt>Setup network</dt><dd id="sAp">Smart Weather Clock</dd>
@@ -405,7 +405,7 @@ async function forgetWifi(){if(!confirm('Forget the saved WiFi network? The cloc
 async function resetSettings(){if(!confirm('Reset all settings, including WiFi? Photos and the password are kept.'))return;
   try{await req('/api/settings/reset',form({confirm:'reset'}));waitForReboot('Resetting','Join the Smart Weather Clock network to set up the clock again.')}catch(e){toast(e.message,1)}}
 // ---- Update check: the browser asks GitHub; the clock itself needs no internet access for this.
-const REPO='michaeldale/smartclock-oss';
+const REPO='NicoleXeon/smartclock-oss';
 const vnum=v=>(v||'').replace(/^v/,'').split('-')[0].split('.').map(n=>+n||0);
 const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 async function checkUpdate(current){
