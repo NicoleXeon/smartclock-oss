@@ -4,6 +4,21 @@ All notable SmartClock-OSS changes are recorded here. Versions follow semantic
 versioning. `/version` on the device reports the version it was built as; a
 `-dev` suffix marks a build from an unreleased checkout.
 
+## 1.3.3 - 2026-12-16
+
+### Changed
+
+- WiFi state management: stop the setup SoftAP and captive-portal DNS once
+  connected to the configured router (`WIFI_STA`), eliminating redundant AP
+  broadcasting during normal operation. The SoftAP and DNS automatically
+  re-enable if the WiFi connection drops (`MODE_AP`) or during power-cycle
+  recovery.
+- Settings status card: display `Off (STA only)` for the setup network when
+  connected in station mode instead of showing an inactive SoftAP IP.
+- Release packaging (`scripts/make_release.py`): build, verify, and checksum
+  both `esp12e` (`SDPro_SmartClockOSS_v1.3.3.bin`) and `sdc2`
+  (`SDPro_SmartClockOSS_v1.3.3-sdc2.bin`) release images.
+
 ## 1.3.2 - 2026-10-17
 
 ### Added

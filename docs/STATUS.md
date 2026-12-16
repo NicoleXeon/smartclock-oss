@@ -1,14 +1,17 @@
 # Current status and next work
 
-Updated: 2026-10-17. Update this page when a release, device result or next
+Updated: 2026-12-16. Update this page when a release, device result or next
 step changes; keep the dated [decision records](decisions/README.md) as the
 history.
 
 ## Release and checkout
 
-The latest release is **1.3.2** (2026-10-17, tag `v1.3.2`), published on GitHub as
-`michaeldale/smartclock-oss` with `SDPro_SmartClockOSS_v1.3.2.bin` built by
-`scripts/make_release.py` (no WiFi details). It adds the router's disconnect code to
+The latest release is **1.3.3** (2026-12-16, tag `v1.3.3`), published on GitHub as
+`NicoleXeon/smartclock-oss` with `SDPro_SmartClockOSS_v1.3.3.bin` and
+`SDPro_SmartClockOSS_v1.3.3-sdc2.bin` built by `scripts/make_release.py` (no WiFi
+details). It disables the setup SoftAP and captive DNS once the clock connects in
+STA mode and re-enables them on disconnect or recovery. Previously, **1.3.2**
+(2026-10-17, tag `v1.3.2`) added the router's disconnect code to a failed WiFi join It adds the router's disconnect code to
 a failed WiFi join (issue #2, where a SmallTV-Ultra reported only "no answer").
 1.3.1 fixed **Connect & restart** doing nothing in phone captive-portal windows
 and saved the build-time WiFi network on first join; the test unit is back on WiFi

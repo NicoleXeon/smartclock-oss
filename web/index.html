@@ -501,7 +501,7 @@ function fillStatus(s){
   $('wxAge').textContent=ago===undefined?(s.weatherError?'Not yet: '+s.weatherError:'Not yet'):ago<60?'Just now':ago<3600?Math.floor(ago/60)+' min ago':Math.floor(ago/3600)+' h ago';
   $('wxLoc').textContent=s.weatherError&&!s.weather?'⚠ '+s.weatherError:s.location?'Found: '+s.location:'A city name, optionally with a country code: “Sydney, AU”.';
   $('tUp').textContent='Up '+up(s.uptime);$('tDev').textContent=(s.heap/1024).toFixed(1)+' KB free';
-  $('sIp').textContent=s.ip||'—';$('sHost').innerHTML=`<a href="http://${s.mdns}/">${s.mdns}</a>`;$('sAp').textContent='Smart Weather Clock · '+s.apIp;
+  $('sIp').textContent=s.ip||'—';$('sHost').innerHTML=`<a href="http://${s.mdns}/">${s.mdns}</a>`;$('sAp').textContent=s.apIp?'Smart Weather Clock · '+s.apIp:'Off (STA only)';
   $('sFs').textContent=s.storageReady?'Mounted':s.storageMountFailed?'Could not mount':'Not started';
   const kb=b=>(b/1024).toFixed(1)+' KB';
   $('sHeap').textContent=kb(s.heap)+(s.heapLow?' · lowest '+kb(s.heapLow):'');

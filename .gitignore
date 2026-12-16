@@ -28,4 +28,5 @@ release/
 .dummy/
 managed_components/
 sdkconfig.defaults
+sdkconfig.sdc2
 sdkconfig.sdc2_stage1

@@ -23,7 +23,7 @@
 #include "integrations.h"
 
 
-#define FW_VERSION "1.3.2"   // see CHANGELOG.md
+#define FW_VERSION "1.3.3"   // see CHANGELOG.md
 #include "build_info.h"   // FW_BUILD: commit, "+" if uncommitted changes, build time
 const char* firmwareVersion() { return FW_VERSION; }
 
@@ -802,11 +802,9 @@ int staFailReason = 0;
 WiFiEventHandler staDisconnected;
 #endif
 
-void startAP() {
-  mode = MODE_AP;
+void initWifi() {
   WiFi.persistent(false);
   WiFi.setAutoReconnect(false); // serviceSta() owns retries (see below).
-  WiFi.mode(WIFI_AP_STA); // Keep recovery accessible even when the router disappears.
 #ifdef ESP32
   WiFi.setHostname(deviceHost().c_str());
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) {
@@ -816,15 +814,27 @@ void startAP() {
   WiFi.hostname(deviceHost());   // DHCP hostname: lets the router name the clock
   staDisconnected = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected& e) { staReason = e.reason; });
 #endif
+}
+
+// WPA2 with the device password; open in recovery, so recovery is always reachable.
+void restartAP() {
+  if (mode != MODE_AP && !recoveryMode) return;
+  if (recoveryMode) WiFi.softAP("Smart Weather Clock");
+  else WiFi.softAP("Smart Weather Clock", devicePassword.c_str());
+}
+
+void startAP() {
+  mode = MODE_AP;
+  WiFi.mode(WIFI_AP_STA); // Keep setup/recovery accessible while router is unreachable.
   WiFi.softAPConfig(IPAddress(192,168,4,1), IPAddress(192,168,4,1), IPAddress(255,255,255,0));
   restartAP();
   dns.start(53, "*", WiFi.softAPIP());
 }
 
-// WPA2 with the device password; open in recovery, so recovery is always reachable.
-void restartAP() {
-  if (recoveryMode) WiFi.softAP("Smart Weather Clock");
-  else WiFi.softAP("Smart Weather Clock", devicePassword.c_str());
+void stopAP() {
+  dns.stop();
+  WiFi.softAPdisconnect(true);
+  WiFi.mode(WIFI_STA);
 }
 
 // While the STA side searches for a missing router the ESP8266 hops channels and AP
@@ -944,7 +954,7 @@ void handleStatus() {
   doc["ssid"] = linked ? WiFi.SSID() : staSsid;
   if (!linked && staFail >= 0) { doc["wifiError"] = staFailText(); doc["wifiCode"] = staFailReason; }
   if (linked) { doc["ip"] = WiFi.localIP().toString(); doc["rssi"] = WiFi.RSSI(); }
-  doc["apIp"] = WiFi.softAPIP().toString();
+  doc["apIp"] = (mode == MODE_AP || recoveryMode) ? WiFi.softAPIP().toString() : "";
   doc["mdns"] = deviceHost() + ".local";
   time_t now = time(nullptr);
   if (now > 1600000000) {            // only once NTP has set the clock
@@ -1049,6 +1059,7 @@ void setup() {
   recoveryMode = powerCycled || previous != BOOT_CLEAN;
   recoveryDisplay = previous != BOOT_RECOVERY_DISPLAY;
   loadPassword();   // before startAP(): it is the setup network's WPA2 key
+  initWifi();
   startAP();
   setupRoutes();
   server.begin();
@@ -1057,7 +1068,7 @@ void setup() {
 }
 
 void loop() {
-  dns.processNextRequest();
+  if (mode == MODE_AP || recoveryMode) dns.processNextRequest();
   server.handleClient();
   serviceMdns();
   uint32_t heap = ESP.getFreeHeap();
@@ -1081,6 +1092,7 @@ void loop() {
   serviceSta();
   if (WiFi.status() == WL_CONNECTED && mode != MODE_RUN) {
     mode = MODE_RUN;
+    stopAP();
     linkUpAt = millis();
     // Joined with the build-time network from secrets.ini: keep it, or a release
     // image (built without it) would have no network to join.
@@ -1092,7 +1104,7 @@ void loop() {
     faceHoldUntil = millis() + 3000;   // let the address be read
     faceInvalidate();
   } else if (WiFi.status() != WL_CONNECTED && mode == MODE_RUN) {
-    mode = MODE_AP;
+    startAP();
     drawSetupScreen();
     faceInvalidate();
   } else if (mode == MODE_AP && revealUntil && (int32_t)(millis() - revealUntil) >= 0) {
