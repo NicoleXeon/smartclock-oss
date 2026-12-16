@@ -1,5 +1,11 @@
 # SmartClock-OSS
 
+> **About this fork:** This repository continues active development of SmartClock-OSS with full
+> **ESP32-C2 (ESP8684 / GeekMagic SmallTV Ultra / SDC2)** support. The original implementation
+> was submitted upstream in [michaeldale/smartclock-oss#5](https://github.com/michaeldale/smartclock-oss/pull/5),
+> which sat unmerged for over a week without response—so ongoing development and prebuilt
+> releases live here.
+
 Open replacement firmware for the "Smart Weather Clock" sold as **SD Pro** (ESP8266)
 and the **GeekMagic SmallTV Ultra / SDC2** (ESP32-C2 / ESP8684): small desk clocks with a
 240×240 IPS screen. It is written
@@ -75,16 +81,42 @@ your light or dark mode, and needs no internet connection on the setup network.
 
 ### SmallTV Ultra / SDC2 (ESP32-C2 / ESP8684)
 
-No opening of the case or soldering is needed; installation uses a two-stage loader:
+No opening of the case or soldering is needed. Installation uses a two-stage migration loader
+because the stock firmware cannot accept the full firmware image in one shot:
 
+**Why two stages are required:**
+Unlike the ESP8266 models, the SDC2 board has neither native USB nor an onboard USB-to-UART
+bridge—its USB-C port is wired strictly for power. Over Wi-Fi, the stock firmware ships with
+two **768 KB (`0xC0000`)** OTA partitions (`ota_0` at `0x10000` and `ota_1` at `0xD0000`),
+which are too small to hold the ~1.25 MB ESP32-C2 SmartClock-OSS image directly.
+
+**How it works under the hood:**
+1. **`sdc2_stage1.bin`** is a compact (<768 KB) migration image that fits cleanly into the
+   stock `ota_1` slot via the factory `/update_ota` endpoint.
+2. When Stage 1 boots, it brings up an open setup AP (`SmartClock-Stage1` at `192.168.4.1`)
+   and stages **`sdc2_stage2.bin`** at flash offset **`0x206600`**—safely above the running
+   `ota_1` partition so it never overwrites itself during XIP execution.
+3. Once verified, a `noinline IRAM_ATTR` commit routine disables flash caches and calls the
+   ESP32-C2 Mask ROM `esp_rom_spiflash_*` primitives directly from IRAM to copy the staged
+   image down to `0x10000`, write a new partition table at `0x8000` (a single **2 MB `app0`**
+   partition from `0x10000` to `0x210000` plus LittleFS from `0x210000` to `0x400000`),
+   clear `otadata` (`0xe000`), and reboot straight into SmartClock-OSS.
+
+**Installation steps:**
 1. Download **`sdc2_stage1.bin`** and **`sdc2_stage2.bin`** from the
    [latest release](../../releases/latest).
 2. Open the clock's stock web page and upload **`sdc2_stage1.bin`** via **Firmware Update
-   (OTA)** (or `curl -F "update=@sdc2_stage1.bin" http://<clock-ip>/update_ota`). Stage 1
-   installs into `ota_1` and reboots into an open setup AP.
-3. Connect to the Stage 1 WiFi network, open **[http://192.168.4.1/](http://192.168.4.1/)**, and upload
-   **`sdc2_stage2.bin`**. Stage 1 stages the image above `ota_1`, writes the new partition
-   table, and reboots into SmartClock-OSS.
+   (OTA)**, or push it with `curl`:
+   ```bash
+   curl -s --max-time 30 -F "update=@sdc2_stage1.bin;filename=SDC2_Stage1.bin" http://<clock-ip>/update_ota
+   ```
+   Stage 1 installs into `ota_1` and reboots into the `SmartClock-Stage1` WiFi AP.
+3. Connect to `SmartClock-Stage1`, open **[http://192.168.4.1/](http://192.168.4.1/)**, and upload
+   **`sdc2_stage2.bin`** (or via `curl`, using `-H "Expect:"` to avoid `100-continue` stalls):
+   ```bash
+   curl -v --max-time 90 -H "Expect:" --data-binary @sdc2_stage2.bin -H "Content-Type: application/octet-stream" http://192.168.4.1/flash
+   ```
+4. Wait ~20 seconds for the IRAM flash copy and automatic reboot into SmartClock-OSS.
 
 ### First-time setup (both models)
 
@@ -117,13 +149,21 @@ accepts only SmartClock-OSS images and checks each one before writing.
 
 More detail: [docs/MIGRATION.md](docs/MIGRATION.md).
 
-## Known limitations
+## Known limitations & reverting to stock
 
 - The web page uses plain HTTP: someone already on your network can watch the traffic.
   The password stops them changing anything without it.
 - Recovery mode (power cycling, or a crash during startup) is deliberately open.
 - Animated GIFs are not played; the Photo face shows JPEGs.
-- There is no way back to the stock firmware without a USB-serial adapter.
+- **One-way OTA repartitioning:** Because SDC2 installation replaces the stock dual-OTA
+  layout with a single 2 MB `app0` slot (and SD Pro overwrites the factory flash layout),
+  returning to stock firmware cannot be done over Wi-Fi. You must solder leads to the rear
+  PCB debug pads and flash a stock dump via a 3.3V USB-UART adapter (such as a CP2102) using
+  `esptool`.
+- **SDC2 rear PCB silkscreen quirk (`TX TX`):** On SDC2 boards, the rear debug header is
+  misprinted as `G 9 E 3V3 TX TX`. The pad closest to the USB-C connector is actually **RX**
+  (wire to your adapter's TX), while the inner `TX` pad is the real **TX** (`9` = GPIO9 boot
+  strapping pin, `E` = EN/reset).
 
 ## Building from source
 
