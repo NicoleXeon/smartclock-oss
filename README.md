@@ -137,8 +137,9 @@ accepts only SmartClock-OSS images and checks each one before writing.
 
 ## Recovery
 
-- The **Smart Weather Clock** setup network stays on at all times, so you can always
-  reach **http://192.168.4.1/**, even when your home WiFi is down or wrong.
+- The **Smart Weather Clock** setup network turns off once connected to your WiFi, and
+  comes back automatically if the connection drops or in recovery mode, so you can still
+  reach **http://192.168.4.1/** when your home WiFi is down or wrong.
 - **Forgotten the password?** On the sign-in page, press **Show the password on the
   clock**, or use recovery mode below, which shows it on screen.
 - **Recovery mode:** power the clock on for less than 10 seconds, twice, then power it on
