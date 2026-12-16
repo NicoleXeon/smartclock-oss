@@ -6,9 +6,8 @@ Builds with SMARTCLOCK_RELEASE=1, which makes build_options.py ignore secrets.in
 then refuses to finish if any image contains the SSID or password from a local
 secrets.ini. Writes:
   - release/SDPro_SmartClockOSS_v<version>-esp8266.bin (ESP8266 OTA)
-  - release/SDPro_SmartClockOSS_v<version>-sdc2.bin (ESP32-C2 OTA)
   - release/SDC2_SmartClockOSS_v<version>-stage1.bin (ESP32-C2 stock-to-OSS step 1)
-  - release/SDC2_SmartClockOSS_v<version>-stage2.bin (ESP32-C2 stock-to-OSS step 2)
+  - release/SDC2_SmartClockOSS_v<version>-stage2.bin (ESP32-C2 step 2 & OTA)
   - release/SHA256SUMS.txt
 """
 from pathlib import Path
@@ -27,8 +26,8 @@ if version.endswith("-dev"):
 
 targets = [
     ("esp12e", [f"SDPro_SmartClockOSS_v{version}-esp8266.bin"]),
-    ("sdc2", [f"SDPro_SmartClockOSS_v{version}-sdc2.bin", f"SDC2_SmartClockOSS_v{version}-stage2.bin"]),
     ("sdc2_stage1", [f"SDC2_SmartClockOSS_v{version}-stage1.bin"]),
+    ("sdc2", [f"SDC2_SmartClockOSS_v{version}-stage2.bin"]),
 ]
 
 env = dict(os.environ, SMARTCLOCK_RELEASE="1")
