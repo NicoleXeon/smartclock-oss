@@ -4,6 +4,21 @@ All notable SmartClock-OSS changes are recorded here. Versions follow semantic
 versioning. `/version` on the device reports the version it was built as; a
 `-dev` suffix marks a build from an unreleased checkout.
 
+## 1.3.4 - 2026-12-21
+
+### Added
+
+- Home face: pin one clock face with the house icon overlay to hold it on
+  screen longer than the standard rotation interval (`homeFace` and
+  `homeInterval` in `/config.json`, defaulting to disabled / `0`). Pinning a
+  face auto-enables it in rotation and bumps dwell time to 60 s if it was off;
+  setting dwell to Off or unticking its rotation chip clears it.
+
+### Changed
+
+- Default location switched from Sydney (`AEST-10AEDT`, `timezoneMin = 600`)
+  to London (`GMT0BST,M3.5.0/1,M10.5.0`, `timezoneMin = 0`) for fresh configs.
+
 ## 1.3.3 - 2026-12-16
 
 ### Changed

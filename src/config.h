@@ -8,22 +8,24 @@
 struct Config {
   String ssid;
   String password;
-  String city        = "Sydney";
+  String city        = "London";
   String ntp         = "pool.ntp.org";
   // Open-Meteo works from coordinates. The city is geocoded once and the result
   // cached here; geoFor records which city string it belongs to.
   float  lat = NAN, lon = NAN;
   String geoName, geoFor;
-  int    timezoneMin = 600;          // minutes offset (stock stores minutes)
+  int    timezoneMin = 0;            // minutes offset (stock stores minutes)
   // POSIX TZ rule, so daylight saving switches automatically. Takes precedence over
   // timezoneMin; empty means "fixed timezoneMin offset" (stock behaviour).
-  String tz          = "AEST-10AEDT,M10.1.0,M4.1.0/3";   // Sydney/Melbourne/Canberra
+  String tz          = "GMT0BST,M3.5.0/1,M10.5.0";   // London/UK
   bool   celsius     = true;
   bool   hour12      = true;
   bool   mile        = false;
   int    theme       = 0;            // 0=Classic 1=Weather 2=Photo 3=Dial 4=Simple 5=Forecast 6=Flip
   int    themeInterval = 10;         // seconds; 0 = no rotation
   int    faceMask    = 0x7f;         // bit n set = face n takes part in rotation
+  int    homeFace    = -1;           // -1 = no home face; else face id held for homeInterval
+  int    homeInterval = 0;           // seconds; 0 = disabled (same as themeInterval)
   int    brightness  = 60;           // 0..100
   bool   nightMode   = true;
   bool   nightAuto   = false;          // dim from sunset to sunrise instead of fixed hours
@@ -71,6 +73,8 @@ struct Config {
     theme       = doc["theme"]       | theme;
     themeInterval = doc["themeInterval"] | themeInterval;
     faceMask    = doc["faces"]       | faceMask;
+    homeFace    = doc["homeFace"]    | homeFace;
+    homeInterval = doc["homeInterval"] | homeInterval;
     brightness  = doc["brightness"]  | brightness;
     nightMode   = doc["nightmode"]   | nightMode;
     nightAuto   = doc["nightauto"]   | nightAuto;
@@ -108,6 +112,7 @@ struct Config {
     doc["celsius"] = celsius;     doc["hour12"] = hour12;   doc["mile"] = mile;
     doc["theme"] = theme;         doc["themeInterval"] = themeInterval;
     doc["faces"] = faceMask;
+    doc["homeFace"] = homeFace;   doc["homeInterval"] = homeInterval;
     doc["brightness"] = brightness;
     doc["nightmode"] = nightMode; doc["nightauto"] = nightAuto; doc["nightbrightness"] = nightBrightness;
     doc["starttime"] = startHour; doc["stoptime"] = stopHour;

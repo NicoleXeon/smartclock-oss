@@ -1,16 +1,18 @@
 # Current status and next work
 
-Updated: 2026-12-16. Update this page when a release, device result or next
+Updated: 2026-12-21. Update this page when a release, device result or next
 step changes; keep the dated [decision records](decisions/README.md) as the
 history.
 
 ## Release and checkout
 
-The latest release is **1.3.3** (2026-12-16, tag `v1.3.3`), published on GitHub as
-`NicoleXeon/smartclock-oss` with `SDPro_SmartClockOSS_v1.3.3-esp8266.bin` and
-`SDC2_SmartClockOSS_v1.3.3-stage2.bin` built by `scripts/make_release.py` (no WiFi
-details). It disables the setup SoftAP and captive DNS once the clock connects in
-STA mode and re-enables them on disconnect or recovery. Previously, **1.3.2**
+The latest release is **1.3.4** (2026-12-21, tag `v1.3.4`), targeting
+`NicoleXeon/smartclock-oss` with `SDPro_SmartClockOSS_v1.3.4-esp8266.bin`,
+`SDC2_SmartClockOSS_v1.3.4-stage1.bin` and `SDC2_SmartClockOSS_v1.3.4-stage2.bin`.
+It adds a pinned home face with a configurable dwell timer and changes the
+default city from Sydney to London. Previously, **1.3.3** (2026-12-16, tag
+`v1.3.3`) disabled the setup SoftAP and captive DNS once the clock connects in
+STA mode and re-enabled them on disconnect or recovery. **1.3.2**
 (2026-10-17, tag `v1.3.2`) added the router's disconnect code to a failed WiFi join It adds the router's disconnect code to
 a failed WiFi join (issue #2, where a SmallTV-Ultra reported only "no answer").
 1.3.1 fixed **Connect & restart** doing nothing in phone captive-portal windows

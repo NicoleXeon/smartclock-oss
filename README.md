@@ -91,10 +91,10 @@ two **768 KB (`0xC0000`)** OTA partitions (`ota_0` at `0x10000` and `ota_1` at `
 which are too small to hold the ~1.25 MB ESP32-C2 SmartClock-OSS image directly.
 
 **How it works under the hood:**
-1. **`SDC2_SmartClockOSS_v1.3.3-stage1.bin`** is a compact (<768 KB) migration image that fits cleanly into the
+1. **`SDC2_SmartClockOSS_v1.3.4-stage1.bin`** is a compact (<768 KB) migration image that fits cleanly into the
    stock `ota_1` slot via the factory `/update_ota` endpoint.
 2. When Stage 1 boots, it brings up an open setup AP (`SmartClock-Stage1` at `192.168.4.1`)
-   and stages **`SDC2_SmartClockOSS_v1.3.3-stage2.bin`** at flash offset **`0x206600`**—safely above the running
+   and stages **`SDC2_SmartClockOSS_v1.3.4-stage2.bin`** at flash offset **`0x206600`**—safely above the running
    `ota_1` partition so it never overwrites itself during XIP execution.
 3. Once verified, a `noinline IRAM_ATTR` commit routine disables flash caches and calls the
    ESP32-C2 Mask ROM `esp_rom_spiflash_*` primitives directly from IRAM to copy the staged
@@ -103,18 +103,18 @@ which are too small to hold the ~1.25 MB ESP32-C2 SmartClock-OSS image directly.
    clear `otadata` (`0xe000`), and reboot straight into SmartClock-OSS.
 
 **Installation steps:**
-1. Download **`SDC2_SmartClockOSS_v1.3.3-stage1.bin`** and **`SDC2_SmartClockOSS_v1.3.3-stage2.bin`** from the
+1. Download **`SDC2_SmartClockOSS_v1.3.4-stage1.bin`** and **`SDC2_SmartClockOSS_v1.3.4-stage2.bin`** from the
    [latest release](../../releases/latest).
-2. Open the clock's stock web page and upload **`SDC2_SmartClockOSS_v1.3.3-stage1.bin`** via **Firmware Update
+2. Open the clock's stock web page and upload **`SDC2_SmartClockOSS_v1.3.4-stage1.bin`** via **Firmware Update
    (OTA)**, or push it with `curl`:
    ```bash
-   curl -s --max-time 30 -F "update=@SDC2_SmartClockOSS_v1.3.3-stage1.bin;filename=SDC2_Stage1.bin" http://<clock-ip>/update_ota
+   curl -s --max-time 30 -F "update=@SDC2_SmartClockOSS_v1.3.4-stage1.bin;filename=SDC2_Stage1.bin" http://<clock-ip>/update_ota
    ```
    Stage 1 installs into `ota_1` and reboots into the `SmartClock-Stage1` WiFi AP.
 3. Connect to `SmartClock-Stage1`, open **[http://192.168.4.1/](http://192.168.4.1/)**, and upload
-   **`SDC2_SmartClockOSS_v1.3.3-stage2.bin`** (or via `curl`, using `-H "Expect:"` to avoid `100-continue` stalls):
+   **`SDC2_SmartClockOSS_v1.3.4-stage2.bin`** (or via `curl`, using `-H "Expect:"` to avoid `100-continue` stalls):
    ```bash
-   curl -v --max-time 90 -H "Expect:" --data-binary @SDC2_SmartClockOSS_v1.3.3-stage2.bin -H "Content-Type: application/octet-stream" http://192.168.4.1/flash
+   curl -v --max-time 90 -H "Expect:" --data-binary @SDC2_SmartClockOSS_v1.3.4-stage2.bin -H "Content-Type: application/octet-stream" http://192.168.4.1/flash
    ```
 4. Wait ~20 seconds for the IRAM flash copy and automatic reboot into SmartClock-OSS.
 
